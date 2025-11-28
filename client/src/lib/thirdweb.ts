@@ -5,34 +5,74 @@ interface MintState {
   hasMinted: boolean;
   mintError: string | null;
   transactionHash: string | null;
-  mint: (isPremium: boolean) => Promise<void>;
+  tokenId: string | null;
+  wasFree: boolean;
+  mint: (fid: number, walletAddress: string) => Promise<void>;
+  postCast: (fid: number) => Promise<void>;
   reset: () => void;
 }
 
-export const useMint = create<MintState>((set) => ({
+export const useMint = create<MintState>((set, get) => ({
   isMinting: false,
   hasMinted: false,
   mintError: null,
   transactionHash: null,
-  mint: async (isPremium: boolean) => {
+  tokenId: null,
+  wasFree: false,
+  mint: async (fid: number, walletAddress: string) => {
     set({ isMinting: true, mintError: null });
     
     try {
-      // Simulate transaction time
-      await new Promise(resolve => setTimeout(resolve, 3000));
-      
-      // In a real app, we would use Thirdweb SDK here:
-      // const contract = await getContract(...);
-      // await claimTo(wallet, ...);
-      
+      const response = await fetch("/api/mint", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fid, walletAddress }),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || "Failed to mint");
+      }
+
+      const result = await response.json();
+
       set({ 
         isMinting: false, 
         hasMinted: true, 
-        transactionHash: "0x7f9...3a1" 
+        transactionHash: result.transactionHash,
+        tokenId: result.tokenId,
+        wasFree: result.wasFree,
       });
+
+      await get().postCast(fid);
     } catch (error) {
-      set({ isMinting: false, mintError: "Failed to mint. Please try again." });
+      console.error("Mint error:", error);
+      set({ 
+        isMinting: false, 
+        mintError: error instanceof Error ? error.message : "Failed to mint. Please try again." 
+      });
     }
   },
-  reset: () => set({ isMinting: false, hasMinted: false, mintError: null, transactionHash: null }),
+  postCast: async (fid: number) => {
+    try {
+      await fetch("/api/cast", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ 
+          fid, 
+          message: "I minted an Angel NFT from Jessepunk." 
+        }),
+      });
+    } catch (error) {
+      console.error("Cast error:", error);
+    }
+  },
+  reset: () => set({ 
+    isMinting: false, 
+    hasMinted: false, 
+    mintError: null, 
+    transactionHash: null, 
+    tokenId: null,
+    wasFree: false,
+  }),
 }));

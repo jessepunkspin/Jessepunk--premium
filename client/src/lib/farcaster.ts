@@ -6,7 +6,8 @@ interface FarcasterState {
   username: string | null;
   pfpUrl: string | null;
   isPremium: boolean;
-  login: () => Promise<void>;
+  isLoading: boolean;
+  login: (mockData?: { fid: number; username: string; pfpUrl: string }) => Promise<void>;
   logout: () => void;
 }
 
@@ -16,18 +17,43 @@ export const useFarcaster = create<FarcasterState>((set) => ({
   username: null,
   pfpUrl: null,
   isPremium: false,
-  login: async () => {
-    // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 1500));
+  isLoading: false,
+  login: async (mockData) => {
+    set({ isLoading: true });
     
-    // Mock successful login
-    set({
-      isAuthenticated: true,
-      fid: 1337,
-      username: "mock_user",
-      pfpUrl: "https://github.com/shadcn.png",
-      isPremium: true, // Default to premium for demo, can toggle later
-    });
+    try {
+      const fid = mockData?.fid || 1337;
+      const username = mockData?.username || "mock_user";
+      const pfpUrl = mockData?.pfpUrl || "https://github.com/shadcn.png";
+
+      const response = await fetch("/api/auth/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fid, username, pfpUrl }),
+      });
+
+      if (!response.ok) throw new Error("Failed to authenticate");
+
+      const userData = await response.json();
+
+      set({
+        isAuthenticated: true,
+        fid: userData.fid,
+        username: userData.username,
+        pfpUrl: userData.pfpUrl,
+        isPremium: userData.isPremium,
+        isLoading: false,
+      });
+    } catch (error) {
+      console.error("Login error:", error);
+      set({ isLoading: false });
+    }
   },
-  logout: () => set({ isAuthenticated: false, fid: null, username: null, pfpUrl: null, isPremium: false }),
+  logout: () => set({ 
+    isAuthenticated: false, 
+    fid: null, 
+    username: null, 
+    pfpUrl: null, 
+    isPremium: false 
+  }),
 }));
