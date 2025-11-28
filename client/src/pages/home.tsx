@@ -8,14 +8,14 @@ import { motion } from "framer-motion";
 import { useEffect } from "react";
 
 export default function Home() {
-  const { isAuthenticated, fid, username, pfpUrl, isPremium, isLoading, login } = useFarcaster();
+  const { isAuthenticated, fid, username, pfpUrl, isPremium, isLoading, initializeFarcaster } = useFarcaster();
   const { isMinting, hasMinted, mint, transactionHash, wasFree, tokenId, reset } = useMint();
 
   useEffect(() => {
     if (!isAuthenticated && !isLoading) {
-      login();
+      initializeFarcaster();
     }
-  }, [isAuthenticated, isLoading, login]);
+  }, [isAuthenticated, isLoading, initializeFarcaster]);
 
   const handleMint = async () => {
     if (!fid) return;

@@ -7,7 +7,7 @@ interface FarcasterState {
   pfpUrl: string | null;
   isPremium: boolean;
   isLoading: boolean;
-  login: (mockData?: { fid: number; username: string; pfpUrl: string }) => Promise<void>;
+  initializeFarcaster: () => Promise<void>;
   logout: () => void;
 }
 
@@ -18,35 +18,66 @@ export const useFarcaster = create<FarcasterState>((set) => ({
   pfpUrl: null,
   isPremium: false,
   isLoading: false,
-  login: async (mockData) => {
+  initializeFarcaster: async () => {
     set({ isLoading: true });
     
     try {
-      const fid = mockData?.fid || 1337;
-      const username = mockData?.username || "mock_user";
-      const pfpUrl = mockData?.pfpUrl || "https://github.com/shadcn.png";
+      // Try to get Farcaster context from window object (injected by Mini-App SDK)
+      const context = (window as any).__FARCASTER_CONTEXT__;
+      
+      if (context && context.user) {
+        // Real Farcaster Mini-App context
+        const fid = context.user.fid;
+        const username = context.user.username || `user_${fid}`;
+        const pfpUrl = context.user.pfpUrl;
 
-      const response = await fetch("/api/auth/verify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ fid, username, pfpUrl }),
-      });
+        // Verify with backend and get premium status
+        const response = await fetch("/api/auth/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ fid, username, pfpUrl }),
+        });
 
-      if (!response.ok) throw new Error("Failed to authenticate");
+        if (!response.ok) throw new Error("Failed to authenticate");
 
-      const userData = await response.json();
+        const userData = await response.json();
 
-      set({
-        isAuthenticated: true,
-        fid: userData.fid,
-        username: userData.username,
-        pfpUrl: userData.pfpUrl,
-        isPremium: userData.isPremium,
-        isLoading: false,
-      });
+        set({
+          isAuthenticated: true,
+          fid: userData.fid,
+          username: userData.username,
+          pfpUrl: userData.pfpUrl,
+          isPremium: userData.isPremium,
+          isLoading: false,
+        });
+      } else {
+        // Fallback for local development
+        const fid = 1337;
+        const username = "dev_user";
+        const pfpUrl = "https://github.com/shadcn.png";
+
+        const response = await fetch("/api/auth/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ fid, username, pfpUrl }),
+        });
+
+        if (!response.ok) throw new Error("Failed to authenticate");
+
+        const userData = await response.json();
+
+        set({
+          isAuthenticated: true,
+          fid: userData.fid,
+          username: userData.username,
+          pfpUrl: userData.pfpUrl,
+          isPremium: userData.isPremium,
+          isLoading: false,
+        });
+      }
     } catch (error) {
-      console.error("Login error:", error);
-      set({ isLoading: false });
+      console.error("Farcaster init error:", error);
+      set({ isLoading: false, isAuthenticated: false });
     }
   },
   logout: () => set({ 
