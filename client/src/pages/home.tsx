@@ -136,7 +136,7 @@ export default function Home() {
         <Card className="overflow-hidden border-0 shadow-2xl bg-[#1a1b26] relative group">
           <div className="aspect-square relative overflow-hidden">
             <img 
-              src="https://d391b93f5f62d9c15f67142e43841acc.ipfscdn.io/ipfs/QmZWe632bsbtXN33xcFr11UEFppWsViX9G8Ppo4CnCnkep/0.png" 
+              src="/nft-angel.png" 
               alt="JessePunk Angel"
               className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500"
               data-testid="img-nft"
