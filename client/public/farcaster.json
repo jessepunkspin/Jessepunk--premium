@@ -1,18 +1,18 @@
 {
   "accountAssociation": {
-    "header": "eyJmaWQiOjU0NDgsInR5cGUiOiJjdXN0b2R5Iiwia2V5IjoiMHg2MWQwMEFENzYwNjhGOEQ0NzQwYzM1OEM4QzAzYUFFYjUxMGI1OTBEIn0",
-    "payload": "eyJkb21haW4iOiJleGFtcGxlLmNvbSJ9",
-    "signature": "MHg3NmRkOWVlMjE4OGEyMjliNzExZjUzOTkxYTc1NmEzMGZjNTA3NmE5OTU5OWJmOWFmYjYyMzAyZWQxMWQ2MWFmNTExYzlhYWVjNjQ3OWMzODcyMTI5MzA2YmJhYjdhMTE0MmRhMjA4MmNjNTM5MTJiY2MyMDRhMWFjZTY2NjE5OTFj"
+    "header": "eyJmaWQiOjEwNzk5MjIsInR5cGUiOiJjdXN0b2R5Iiwia2V5IjoiMHg3NWNhQTExM0Y1NzJhNDA3RWRiOGE0OUZjZTFjZjk0MTBFZjE4ODFjIn0",
+    "payload": "eyJkb21haW4iOiJqZXNzZXB1bmstcHJlbWl1bS52ZXJjZWwuYXBwIn0",
+    "signature": "pyJhVQ24Vbw3uW0gqEZLyCDOEG4c3aodSttEuqDWXJocggw60e2gFhGFQdLcZ+0xu8+OC6Axn22RTqMbhI9Ashs="
   },
   "miniapp": {
     "version": "1",
     "name": "JessePunk Legends",
-    "iconUrl": "https://d391b93f5f62d9c15f67142e43841acc.ipfscdn.io/ipfs/QmcRPwMYjkjuAUSwaQKS9dNr8Bt1uBJhWfG9x2QWwLQGgA/file_000000006c1c71f4abc7abaa7ef5e2fb.png",
-    "homeUrl": "https://jessepunk-legends.replit.app",
-    "imageUrl": "https://d391b93f5f62d9c15f67142e43841acc.ipfscdn.io/ipfs/QmZWe632bsbtXN33xcFr11UEFppWsViX9G8Ppo4CnCnkep/0.png",
+    "iconUrl": "https://jessepunk-premium.vercel.app/nft-angel.png",
+    "homeUrl": "https://jessepunk-premium.vercel.app",
+    "imageUrl": "https://jessepunk-premium.vercel.app/nft-angel.png",
     "buttonTitle": "Mint Now",
-    "splashImageUrl": "https://d391b93f5f62d9c15f67142e43841acc.ipfscdn.io/ipfs/QmZWe632bsbtXN33xcFr11UEFppWsViX9G8Ppo4CnCnkep/0.png",
+    "splashImageUrl": "https://jessepunk-premium.vercel.app/nft-angel.png",
     "splashBackgroundColor": "#855DCD",
-    "webhookUrl": "https://jessepunk-legends.replit.app/api/webhook"
+    "webhookUrl": "https://jessepunk-premium.vercel.app/api/webhook"
   }
 }
